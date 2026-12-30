@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สุขสันต์ปีใหม่ 2570</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1d2150;color:#fff;font-family:Mali,sans-serif;text-align:center}
+main{width:min(88vw,360px);padding:24px 0}
+section{display:none}section.on{display:block}
+.big{font-size:72px;margin:0}
+h1{font-size:30px;margin:8px 0 20px}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;font-size:16px;border-radius:14px;border:0;padding:13px;margin-top:10px}
+button{background:#ffd166;color:#1d2150;font-weight:700;cursor:pointer}
+.card{background:#fffaf0;color:#2b2b45;border-radius:6px 28px;padding:24px;white-space:pre-line;line-height:1.8}
+small{display:block;min-height:1.6em;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<section id="s1" class="on">
+  <p class="big">🎆</p>
+  <h1>มีคำอวยพรปีใหม่<br>ส่งถึงเธอ</h1>
+  <button onclick="go('s2')">เปิดดู</button>
+</section>
+<section id="s2">
+  <h1>ชื่อแอค X ของเธอ</h1>
+  <form id="f1">
+    <input id="name" placeholder="พิมพ์ชื่อแอค ไม่ต้องใส่ @ ก็ได้" required>
+    <button>รับคำอวยพร</button>
+  </form>
+  <small id="err" role="alert"></small>
+</section>
+<section id="s3">
+  <h1 id="hello"></h1>
+  <div class="card" id="wish"></div>
+  <form id="f2">
+    <textarea id="reply" rows="3" maxlength="300" placeholder="เขียนตอบกลับหน่อยน้า" required></textarea>
+    <button id="send">ส่งข้อความตอบกลับ</button>
+  </form>
+  <small id="status" role="status"></small>
+</section>
+</main>
+<script>
+// 1) ใส่ชื่อ (ตัวพิมพ์เล็ก ไม่ต้องมี @) และคำอวยพรตรงนี้
+const WISHES = {
+  "aya_xes": "ดีใจที่ได้อยู่อวยพรปีใหม่ปีนี้เป็นปีที่ 2 แล้ว ขอให้ความฝันของพวกเราได้เป็นจริง",
+  "narimmie_nn": "ติดปีก!!"
+};
+// 2) วางลิงก์ Web app จาก Google Apps Script ตรงนี้
+const SHEET_URL = "";
+
+const $ = id => document.getElementById(id);
+let who = "";
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id))}
+$("f1").onsubmit = e => {
+  e.preventDefault();
+  const n = $("name").value.trim();
+  const key = n.replace(/^@+/,"").toLowerCase();
+  if(!Object.hasOwn(WISHES,key)){$("err").textContent="ยังไม่เจอชื่อนี้ ลองเช็กตัวสะกดชื่อแอคอีกทีนะ";return}
+  who = n;
+  $("hello").textContent = "ถึง @" + key;
+  $("wish").textContent = WISHES[key];
+  go("s3");
+};
+$("f2").onsubmit = async e => {
+  e.preventDefault();
+  if(!SHEET_URL){$("status").textContent="โหมดทดลอง: ยังไม่ได้ต่อ Google Sheet ข้อความจึงยังไม่ถูกส่ง";return}
+  $("send").disabled = true;
+  $("status").textContent = "กำลังส่ง…";
+  try{
+    const r = await fetch(SHEET_URL,{method:"POST",body:new URLSearchParams({name:who,reply:$("reply").value})});
+    if(await r.text() !== "ok") throw 0;
+    $("status").textContent = "ส่งแล้ว ขอบคุณน้า";
+    $("f2").reset();
+  }catch(x){$("status").textContent="ส่งไม่สำเร็จ ลองกดอีกครั้งนะ"}
+  $("send").disabled = false;
+};
+</script>
+</body>
+</html>
